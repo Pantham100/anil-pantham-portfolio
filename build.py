@@ -15,18 +15,18 @@ def sectionhead(eyebrow,title,description=''):
 def theme_button(): return '<button type="button" class="theme" id="theme" aria-label="Switch to light mode" title="Toggle color theme"><span aria-hidden="true" id="theme-icon">☀</span></button>'
 def nav(active):
     return f'''<header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="/index.html" aria-label="Anil Pantham home"><span class="brand-monogram">AP</span><span class="brand-text"><strong>Anil Pantham</strong><small>DATA ENGINEERING</small></span></a>
+    <a class="brand" href="/" aria-label="Anil Pantham home"><span class="brand-monogram">AP</span><span class="brand-text"><strong>Anil Pantham</strong><small>DATA ENGINEERING</small></span></a>
     <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu</button>
     <nav id="navigation" aria-label="Main navigation">
-      <a href="/index.html#about" {'aria-current="page"' if active=='about' else ''}>About</a>
-      <a href="/index.html#work" {'aria-current="page"' if active=='projects' else ''}>Projects</a>
-      <a href="/index.html#experience">Experience</a>
-      <a href="/blog/index.html" {'aria-current="page"' if active=='blog' else ''}>Blog</a>
-      <a href="/index.html#contact">Contact</a>
+      <a href="/#about" {'aria-current="page"' if active=='about' else ''}>About</a>
+      <a href="/#work" {'aria-current="page"' if active=='projects' else ''}>Projects</a>
+      <a href="/#experience">Experience</a>
+      <a href="/blog" {'aria-current="page"' if active=='blog' else ''}>Blog</a>
+      <a href="/#contact">Contact</a>
     </nav><div class="header-actions">{theme_button()}<a class="button secondary header-resume" href="/Anil-Pantham-Resume.pdf" download>Resume</a></div></div></header>'''
 def footer():
-    return f'''<footer class="site-footer"><div class="shell footer-inner"><a href="/index.html" class="brand mini"><span class="brand-monogram">AP</span><strong>{NAME}</strong></a><p>© <span id="year">2026</span> {NAME}</p><div class="foot-links"><a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="mailto:{PERSONAL_EMAIL}">{PERSONAL_EMAIL}</a><a href="/Anil-Pantham-Resume.pdf" download>Resume</a></div></div></footer>'''
-def page(title,desc,body,active='',path='/index.html'):
+    return f'''<footer class="site-footer"><div class="shell footer-inner"><a href="/" class="brand mini"><span class="brand-monogram">AP</span><strong>{NAME}</strong></a><p>© <span id="year">2026</span> {NAME}</p><div class="foot-links"><a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="mailto:{PERSONAL_EMAIL}">{PERSONAL_EMAIL}</a><a href="/Anil-Pantham-Resume.pdf" download>Resume</a></div></div></footer>'''
+def page(title,desc,body,active='',path='/'):
     return f'''<!doctype html>
 <html lang="en" data-theme="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -44,10 +44,10 @@ def case_card(p, featured=False):
     return f'''<article class="case-card {'featured-case' if featured else ''}"><div class="case-meta"><span class="company">{h(p['company'])}</span><span>{h(p['category'])}</span></div>
     {diagram(p['diagram'],True)}
     <div class="case-body"><div class="case-impact"><strong>{h(p['impact'])}</strong><span>{h(p['impact_label'])}</span></div>
-    <h3><a href="/projects/{p['slug']}.html">{h(p['title'])}</a></h3><p>{h(p['summary'])}</p>{tags(p['tags'])}
-    <a class="case-link" href="/projects/{p['slug']}.html">Read case study</a></div></article>'''
+    <h3><a href="/projects/{p['slug']}">{h(p['title'])}</a></h3><p>{h(p['summary'])}</p>{tags(p['tags'])}
+    <a class="case-link" href="/projects/{p['slug']}">Read case study</a></div></article>'''
 def post_card(p):
-    return f'''<article class="post-card" data-post data-category="{attr(p['category'])}"><p class="post-meta"><span>{h(p['category'])}</span><span>{p['read']} min read</span></p><h3><a href="/blog/{p['slug']}.html">{h(p['title'])}</a></h3><p>{h(p['dek'])}</p><a class="case-link" href="/blog/{p['slug']}.html">Read article</a></article>'''
+    return f'''<article class="post-card" data-post data-category="{attr(p['category'])}"><p class="post-meta"><span>{h(p['category'])}</span><span>{p['read']} min read</span></p><h3><a href="/blog/{p['slug']}">{h(p['title'])}</a></h3><p>{h(p['dek'])}</p><a class="case-link" href="/blog/{p['slug']}">Read article</a></article>'''
 def jobs():
     return ''.join(f'''<article class="timeline-job"><div class="job-date"><span class="timeline-dot {'current' if j.get('current') else ''}"></span><strong>{h(j['dates'])}</strong>{'<span class="status current">Current role</span>' if j.get('current') else ''}</div><div class="job-content"><div class="job-head"><h3>{h(j['company'])}</h3><span>{h(j['location'])}</span></div><h4>{h(j['role'])}</h4><p>{h(j['desc'])}</p>{tags(j['tags'])}</div></article>''' for j in JOBS)
 def certs():
@@ -89,15 +89,15 @@ home=f'''
 <section id="certifications" class="section shell">{sectionhead("CREDENTIALS","Certifications and education","Professional credentials, exam achievements and academic background.")}
 <div class="cert-grid">{certs()}</div><div class="education"><span class="education-symbol" aria-hidden="true">◇</span><div><span class="eyebrow">EDUCATION</span><strong>Master’s in Information Technology</strong><p>University of the Cumberlands · 2023 · GPA 4.0</p></div></div></section>
 <section id="blog-preview" class="section section-alt"><div class="shell">{sectionhead("ENGINEERING JOURNAL","Technical notes and perspectives.","Practical engineering discussions on architecture, modern data platforms, reliability, performance and AI-ready data.")}
-<div class="post-grid">{''.join(post_card(p) for p in ARTICLES[:3])}</div><div class="center-actions"><a class="button secondary" href="/blog/index.html">Explore all {len(ARTICLES)} articles</a></div></div></section>
+<div class="post-grid">{''.join(post_card(p) for p in ARTICLES[:3])}</div><div class="center-actions"><a class="button secondary" href="/blog">Explore all {len(ARTICLES)} articles</a></div></div></section>
 <section id="contact" class="section shell"><div class="contact-panel"><div><p class="eyebrow">GET IN TOUCH</p><h2>Let's discuss what data can do.</h2><p>Open to professional conversations about senior data engineering, cloud data architecture, platform reliability, and AI-ready data systems.</p><div class="contact-links"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="mailto:{PERSONAL_EMAIL}">{PERSONAL_EMAIL}</a><a href="tel:{PHONE_HREF}">{PHONE}</a><a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn profile</a></div></div><div class="contact-actions"><a class="button primary" href="mailto:{EMAIL}">Email me</a><a class="button secondary" href="/Anil-Pantham-Resume.pdf" download>Download resume</a></div></div></section>'''
 (DIST/'index.html').write_text(page(f'{NAME} | {TITLE}', 'Professional portfolio of Anil Pantham, Senior Data Engineer with experience in cloud data architecture, Databricks, Spark, and AI-ready data.',home),encoding='utf-8')
 categories=sorted({p['category'] for p in ARTICLES})
 filters='<button type="button" class="filter active" data-filter="all" aria-pressed="true">All articles</button>'+''.join(f'<button type="button" class="filter" data-filter="{attr(cat)}" aria-pressed="false">{h(cat)}</button>' for cat in categories)
-blog=f'''<section class="page-hero shell"><a class="breadcrumb" href="/index.html">Home</a><p class="eyebrow">ENGINEERING JOURNAL</p><h1>Technical insights.</h1><p class="page-dek">Architecture, reliability, performance, cloud data engineering and AI-ready systems. Explore practical patterns and trade-offs with illustrative code and diagrams.</p></section>
+blog=f'''<section class="page-hero shell"><a class="breadcrumb" href="/">Home</a><p class="eyebrow">ENGINEERING JOURNAL</p><h1>Technical insights.</h1><p class="page-dek">Architecture, reliability, performance, cloud data engineering and AI-ready systems. Explore practical patterns and trade-offs with illustrative code and diagrams.</p></section>
 <section class="section compact-section shell"><div class="blog-controls"><div class="filters" aria-label="Filter technical articles">{filters}</div><label class="search"><span class="sr-only">Search articles</span><input type="search" id="article-search" placeholder="Search articles"></label></div>
 <p class="results-label" id="results-count" aria-live="polite">{len(ARTICLES)} articles</p><div class="post-grid" id="post-grid">{''.join(post_card(p) for p in ARTICLES)}</div><p class="empty-message" id="empty" hidden>No articles match your search. Try a different term or category.</p><p class="review-note">Code and diagrams are educational examples, independent of employer-specific implementations.</p></section>'''
-(DIST/'blog'/'index.html').write_text(page(f'Engineering Journal | {NAME}',"Technical engineering notes, tutorials, and practical data architecture patterns.",blog,'blog','/blog/index.html'),encoding='utf-8')
+(DIST/'blog'/'index.html').write_text(page(f'Engineering Journal | {NAME}',"Technical engineering notes, tutorials, and practical data architecture patterns.",blog,'blog','/blog'),encoding='utf-8')
 def paragraphs(sections, code=None):
     rendered=[]
     for i,(heading,body) in enumerate(sections):
@@ -116,14 +116,14 @@ def toc(sections):
 for p in ARTICLES:
     related=[a for a in ARTICLES if a!=p and a['category']==p['category']][:2]
     if len(related)<2:related+=(list(a for a in ARTICLES if a!=p and a not in related)[:2-len(related)])
-    body=f'''<section class="article-hero shell"><a class="breadcrumb" href="/blog/index.html">Engineering journal</a><p class="eyebrow">{h(p['category'])} · {p['read']} min read</p><h1>{h(p['title'])}</h1><p class="page-dek">{h(p['dek'])}</p><div class="article-author"><img src="/assets/anil-pantham.webp" alt="" width="44" height="44"><div><strong>{NAME}</strong><small>Engineering journal</small></div><button type="button" class="button secondary copy-link">Copy article link</button></div></section>
+    body=f'''<section class="article-hero shell"><a class="breadcrumb" href="/blog">Engineering journal</a><p class="eyebrow">{h(p['category'])} · {p['read']} min read</p><h1>{h(p['title'])}</h1><p class="page-dek">{h(p['dek'])}</p><div class="article-author"><img src="/assets/anil-pantham.webp" alt="" width="44" height="44"><div><strong>{NAME}</strong><small>Engineering journal</small></div><button type="button" class="button secondary copy-link">Copy article link</button></div></section>
     <section class="shell article-layout"><aside>{toc(p['sections'])}</aside><article class="article-content">{diagram(p['diagram'])}{paragraphs(p['sections'],p['code'])}<div class="takeaway"><strong>Key takeaway</strong><p>{h(p['takeaway'])}</p></div></article></section>
     <section class="section shell related">{sectionhead("RELATED READING","Continue exploring")}<div class="post-grid two">{''.join(post_card(a) for a in related)}</div></section>'''
-    (DIST/'blog'/f"{p['slug']}.html").write_text(page(f"{p['title']} | {NAME}",p['dek'],body,'blog',f"/blog/{p['slug']}.html"),encoding='utf-8')
+    (DIST/'blog'/f"{p['slug']}.html").write_text(page(f"{p['title']} | {NAME}",p['dek'],body,'blog',f"/blog/{p['slug']}"),encoding='utf-8')
 for p in PROJECTS:
-    body=f'''<section class="article-hero shell"><a class="breadcrumb" href="/index.html#work">Project case studies</a><p class="eyebrow">{h(p["company"])} · {h(p["category"])}</p><h1>{h(p["title"])}</h1><p class="page-dek">{h(p["summary"])}</p>{tags(p['tags'])}<div class="case-highlight"><strong>{h(p['impact'])}</strong><span>{h(p['impact_label'])}</span>{'<div><strong>60% lower cost per run</strong><span>Selected 15-minute pipelines</span></div>' if p['slug']=='serverless-modernization' else ''}</div></section>
+    body=f'''<section class="article-hero shell"><a class="breadcrumb" href="/#work">Project case studies</a><p class="eyebrow">{h(p["company"])} · {h(p["category"])}</p><h1>{h(p["title"])}</h1><p class="page-dek">{h(p["summary"])}</p>{tags(p['tags'])}<div class="case-highlight"><strong>{h(p['impact'])}</strong><span>{h(p['impact_label'])}</span>{'<div><strong>60% lower cost per run</strong><span>Selected 15-minute pipelines</span></div>' if p['slug']=='serverless-modernization' else ''}</div></section>
     <section class="shell article-layout"><aside>{toc(p['sections'])}</aside><article class="article-content">{diagram(p['diagram'])}{migration_comparison() if p['slug']=='serverless-modernization' else ''}{paragraphs(p['sections'])}<div class="note"><strong>Disclosure</strong><p>Case study is a high-level summary of professional experience. Architecture is conceptual and illustrative; no proprietary code, internal identifiers, or source data are shown.</p></div></article></section>
     <section class="section shell related">{sectionhead("RELATED WORK","More projects")}<div class="case-grid two">{''.join(case_card(x) for x in [x for x in PROJECTS if x != p][:2])}</div></section>'''
-    (DIST/'projects'/f"{p['slug']}.html").write_text(page(f"{p['title']} | {NAME}",p['summary'],body,'projects',f"/projects/{p['slug']}.html"),encoding='utf-8')
+    (DIST/'projects'/f"{p['slug']}.html").write_text(page(f"{p['title']} | {NAME}",p['summary'],body,'projects',f"/projects/{p['slug']}"),encoding='utf-8')
 (DIST/'robots.txt').write_text('User-agent: *\nDisallow: /\n') # Remove only after user approves public release.
 print(f'Built {len(ARTICLES)} article pages, {len(PROJECTS)} project pages and two index pages.')
