@@ -2,7 +2,8 @@
 # are supplied by the user; articles are educational examples, independent of employer implementations.
 NAME = "Anil Pantham"
 TITLE = "Senior Data Engineer | Cloud Data Platforms & AI"
-EMAIL = "anilpanthamk@gmail.com"
+EMAIL = "connect@anilpantham.com"
+PERSONAL_EMAIL = "anilpanthamk@gmail.com"
 PHONE = "(937) 951-8888"
 PHONE_HREF = "+19379518888"
 LINKEDIN = "https://www.linkedin.com/in/anil-pantham/"

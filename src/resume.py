@@ -8,11 +8,21 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, 
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from xml.sax.saxutils import escape
-from content import JOBS, NAME, TITLE, EMAIL, PHONE, LINKEDIN, CERTS, MICROSOFT_TRANSCRIPT
+from content import JOBS, NAME, TITLE, EMAIL, PERSONAL_EMAIL, PHONE, LINKEDIN, CERTS, MICROSOFT_TRANSCRIPT
 OUT=Path(__file__).resolve().parents[1]/"dist"/"Anil-Pantham-Resume.pdf"
-fonts=Path('/usr/share/fonts/truetype/dejavu')
-for n,f in [('DVSans','DejaVuSans.ttf'),('DVSansBold','DejaVuSans-Bold.ttf')]:
-    pdfmetrics.registerFont(TTFont(n,str(fonts/f)))
+def _font_paths():
+    candidates=[
+        (Path('/usr/share/fonts/truetype/dejavu')/'DejaVuSans.ttf', Path('/usr/share/fonts/truetype/dejavu')/'DejaVuSans-Bold.ttf'),
+        (Path(r'C:\Windows\Fonts\DejaVuSans.ttf'), Path(r'C:\Windows\Fonts\DejaVuSans-Bold.ttf')),
+        (Path(r'C:\Windows\Fonts\arial.ttf'), Path(r'C:\Windows\Fonts\arialbd.ttf')),
+    ]
+    for regular,bold in candidates:
+        if regular.exists() and bold.exists():
+            return regular,bold
+    raise FileNotFoundError('No usable TrueType fonts found for the resume PDF')
+regular_font,bold_font=_font_paths()
+pdfmetrics.registerFont(TTFont('DVSans',str(regular_font)))
+pdfmetrics.registerFont(TTFont('DVSansBold',str(bold_font)))
 pdfmetrics.registerFontFamily('DVSans',normal='DVSans',bold='DVSansBold')
 NAVY=colors.HexColor('#14243a'); TEAL=colors.HexColor('#096d76'); GREY=colors.HexColor('#43556b'); LINE=colors.HexColor('#d5e1e9')
 styles={
@@ -39,7 +49,7 @@ def footer(c,doc):
   c.setFont('DVSans',8);c.setFillColor(GREY);c.drawString(43,27,'Anil Pantham  |  Senior Data Engineer')
   c.drawRightString(w-43,27,f'Page {doc.page}')
 doc=SimpleDocTemplate(str(OUT),pagesize=LETTER,rightMargin=43,leftMargin=43,topMargin=35,bottomMargin=49,title='Anil Pantham - Senior Data Engineer Resume',author=NAME,subject='Professional resume')
-story=[p(NAME,'name'),p(TITLE,'title'),p(f'United States  |  <link href="mailto:{EMAIL}" color="#096d76">{EMAIL}</link>  |  {PHONE}<br/><link href="{LINKEDIN}" color="#096d76">linkedin.com/in/anil-pantham</link>','contact'),
+story=[p(NAME,'name'),p(TITLE,'title'),p(f'United States  |  <link href="mailto:{EMAIL}" color="#096d76">{EMAIL}</link>  |  <link href="mailto:{PERSONAL_EMAIL}" color="#096d76">{PERSONAL_EMAIL}</link>  |  {PHONE}<br/><link href="{LINKEDIN}" color="#096d76">linkedin.com/in/anil-pantham</link>','contact'),
  sec('Professional summary'),p('Senior Data Engineer with 8+ years of experience building batch and streaming pipelines, cloud-native platforms, distributed processing and AI-ready data solutions across AWS, Azure and GCP. Specializes in lakehouse and warehouse architecture, data quality, reconciliation, infrastructure automation, performance optimization, and production reliability.'),
  sec('Selected engineering impact')]
 rows=[[p('64%','metric'),p('60%','metric'),p('~4M','metric')],[p('Processing time reduction on selected workloads','metricdesc'),p('Cost reduction per run on selected workloads','metricdesc'),p('Records processed per hour','metricdesc')]]
