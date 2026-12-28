@@ -198,6 +198,17 @@
     reduceMotion.addEventListener("change", run);
     theme.addEventListener("click", () => paint());
   });
+  const charts = [...document.querySelectorAll(".viz-compare")];
+  if (charts.length && !reduceMotion.matches && "IntersectionObserver" in window) {
+    const chartObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("cmp-in");
+        chartObserver.unobserve(entry.target);
+      });
+    }, { threshold: .4 });
+    charts.forEach(chart => { chart.classList.add("cmp-ready"); chart.getBoundingClientRect(); chartObserver.observe(chart); });
+  }
   const pipeline = document.querySelector(".hero-pipeline");
   if (pipeline) {
     const hero = pipeline.parentElement;
