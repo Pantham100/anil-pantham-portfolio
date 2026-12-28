@@ -21,11 +21,12 @@ def tags(items): return '<div class="tags">' + ''.join(f'<span>{h(x)}</span>' fo
 def sectionhead(eyebrow,title,description=''):
     return f'<div class="section-head"><div><p class="eyebrow">{h(eyebrow)}</p><h2>{h(title)}</h2></div>{f"<p>{h(description)}</p>" if description else ""}</div>'
 def theme_button(): return '<button type="button" class="theme" id="theme" aria-label="Switch to light mode" title="Toggle color theme"><span aria-hidden="true" id="theme-icon">☀</span></button>'
-def brand_mark():
-    return '<span class="brand-monogram" aria-hidden="true"><svg viewBox="0 0 36 32"><path d="M2 27 14 5l12 22M7 18h13M22 5h6a6 6 0 0 1 0 12h-4"/></svg></span>'
+def brand_mark(draw=False):
+    extra=' logo-draw' if draw else ''
+    return f'<span class="brand-monogram{extra}" aria-hidden="true"><svg viewBox="0 0 36 32"><path pathLength="100" d="M2 27 14 5l12 22M7 18h13M22 5h6a6 6 0 0 1 0 12h-4"/></svg></span>'
 def nav(active):
     return f'''<header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="/" aria-label="Anil Pantham home">{brand_mark()}<span class="brand-text"><strong>Anil Pantham</strong><small>DATA ENGINEERING</small></span></a>
+    <a class="brand" href="/" aria-label="Anil Pantham home">{brand_mark(True)}<span class="brand-text"><strong>Anil Pantham</strong><small>DATA ENGINEERING</small></span></a>
     <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu</button>
     <nav id="navigation" aria-label="Main navigation">
       <a href="/#about" {'aria-current="page"' if active=='about' else ''}>About</a>
@@ -42,17 +43,43 @@ def page(title,desc,body,active='',path='/'):
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{attr(desc)}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#09090e">
 <meta property="og:title" content="{attr(title)}"><meta property="og:description" content="{attr(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="{ORG}/assets/anil-pantham.webp"><link rel="canonical" href="{ORG}{path}">
-<title>{h(title)}</title><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/style.css?v=review3">
+<title>{h(title)}</title><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/style.css?v=viz17">
 <script>try{{const t=localStorage.getItem('portfolio-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
-<script src="/app.js?v=review3" defer></script></head>
+<script src="/app.js?v=viz17" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>{nav(active)}<main id="main">{body}</main>{footer()}</body></html>'''
 def diagram(items,compact=False):
     return ('<div class="diagram'+(' compact' if compact else '')+'" aria-label="Illustrative technical workflow"><div class="diagram-track">'
         +''.join(f'<div class="diagram-step"><strong>{h(a)}</strong><small>{h(b)}</small></div>'+('<span class="diagram-link" aria-hidden="true"></span>' if i<len(items)-1 else '') for i,(a,b) in enumerate(items))
         +'</div>'+('' if compact else '<span class="diagram-caption">Illustrative workflow</span>')+'</div>')
+def hero_pipeline():
+    return '''<svg class="hero-pipeline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 645" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="hero-flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1280" y2="0"><stop stop-color="#59d6f6"/><stop offset=".35" stop-color="#858cff"/><stop offset=".68" stop-color="#a787ff"/><stop offset="1" stop-color="#d8a8f9"/></linearGradient>
+<pattern id="hero-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r=".9" fill="#8c8cbe"/></pattern>
+<linearGradient id="hero-fade"><stop offset="0" stop-color="white" stop-opacity=".14"/><stop offset=".55" stop-color="white" stop-opacity=".2"/><stop offset="1" stop-color="white" stop-opacity=".3"/></linearGradient>
+<mask id="hero-gridfade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#hero-fade)"/></mask>
+<radialGradient id="hero-fog0"><stop stop-color="#45277b" stop-opacity=".34"/><stop offset=".5" stop-color="#45277b" stop-opacity=".1"/><stop offset="1" stop-color="#45277b" stop-opacity="0"/></radialGradient>
+<radialGradient id="hero-fog1"><stop stop-color="#184268" stop-opacity=".22"/><stop offset=".5" stop-color="#184268" stop-opacity=".07"/><stop offset="1" stop-color="#184268" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="62%" cy="52%" rx="50%" ry="75%" fill="url(#hero-fog0)"/>
+<ellipse cx="6%" cy="88%" rx="32%" ry="34%" fill="url(#hero-fog1)"/>
+<ellipse cx="94%" cy="8%" rx="28%" ry="34%" fill="url(#hero-fog0)"/>
+<rect class="grid" width="100%" height="100%" fill="url(#hero-dots)" mask="url(#hero-gridfade)"/>
+<g class="detail" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>'''
+def project_visual(slug):
+    visuals={
+      'retail-sales-platform':'''<div class="project-viz viz-lakehouse" aria-label="Animated bronze, silver and gold data flow"><svg viewBox="0 0 320 132" aria-hidden="true"><path class="viz-line" d="M28 66 H292"/><g class="viz-layer bronze"><rect x="18" y="28" width="78" height="76" rx="10"/><text x="57" y="62">Bronze</text><text x="57" y="80">Raw events</text></g><g class="viz-layer silver"><rect x="121" y="28" width="78" height="76" rx="10"/><text x="160" y="62">Silver</text><text x="160" y="80">Validated</text></g><g class="viz-layer gold"><rect x="224" y="28" width="78" height="76" rx="10"/><text x="263" y="62">Gold</text><text x="263" y="80">Aggregates</text></g><circle class="viz-particle" r="3"><animateMotion dur="4.8s" repeatCount="indefinite" path="M28 66 H292"/></circle></svg></div>''',
+      'serverless-modernization':'''<div class="project-viz viz-compare" aria-label="Before and after performance visualization"><svg viewBox="0 0 320 132" aria-hidden="true"><text x="18" y="28">Standard</text><rect class="viz-bar before" x="92" y="16" width="190" height="16" rx="4"/><text x="18" y="62">Serverless</text><rect class="viz-bar after" x="92" y="50" width="68" height="16" rx="4"/><text x="18" y="100">Cost / run</text><rect class="viz-bar before" x="92" y="88" width="190" height="16" rx="4"/><rect class="viz-bar after cost" x="92" y="88" width="76" height="16" rx="4"/></svg></div>''',
+      'financial-forecasting':'''<div class="project-viz viz-forecast" aria-label="Financial forecasting visualization"><svg viewBox="0 0 320 132" aria-hidden="true"><path class="viz-grid" d="M24 108 H300 M24 78 H300 M24 48 H300"/><path class="viz-trend" d="M28 96 C 70 90, 92 70, 128 74 S 188 42, 228 50 S 276 28, 300 34"/><circle class="viz-point" cx="128" cy="74" r="3.2"/><circle class="viz-point" cx="228" cy="50" r="3.2"/><circle class="viz-point" cx="300" cy="34" r="3.2"/></svg></div>''',
+      'financial-feature-engineering':'''<div class="project-viz viz-features" aria-label="Distributed processing and ML feature flow"><svg viewBox="0 0 320 132" aria-hidden="true"><rect class="viz-node" x="16" y="50" width="62" height="32" rx="8"/><text x="47" y="70">Source</text><path class="viz-line" d="M78 66 H112 M112 66 V34 H148 M112 66 H148 M112 66 V98 H148"/><rect class="viz-node" x="148" y="18" width="70" height="28" rx="7"/><text x="183" y="36">Worker</text><rect class="viz-node" x="148" y="52" width="70" height="28" rx="7"/><text x="183" y="70">Worker</text><rect class="viz-node" x="148" y="86" width="70" height="28" rx="7"/><text x="183" y="104">Worker</text><path class="viz-line" d="M218 32 H248 V66 H272 M218 66 H272 M218 100 H248 V66"/><rect class="viz-node accent" x="272" y="50" width="36" height="32" rx="8"/><text x="290" y="70">ML</text></svg></div>''',
+      'enterprise-data-integration':'''<div class="project-viz viz-converge" aria-label="Multiple data sources converging into one platform"><svg viewBox="0 0 320 132" aria-hidden="true"><rect class="viz-node" x="14" y="16" width="78" height="24" rx="7"/><text x="53" y="32">ADF</text><rect class="viz-node" x="14" y="54" width="78" height="24" rx="7"/><text x="53" y="70">Kafka</text><rect class="viz-node" x="14" y="92" width="78" height="24" rx="7"/><text x="53" y="108">XML/JSON</text><path class="viz-line" d="M92 28 C 138 28, 150 66, 188 66 M92 66 H188 M92 104 C 138 104, 150 66, 188 66"/><rect class="viz-node accent" x="188" y="48" width="92" height="36" rx="9"/><text x="234" y="70">Platform</text></svg></div>''',
+      'hadoop-to-gcp':'''<div class="project-viz viz-migrate" aria-label="Hadoop to GCP migration flow"><svg viewBox="0 0 320 132" aria-hidden="true"><rect class="viz-node" x="16" y="36" width="92" height="60" rx="10"/><text x="62" y="62">Hadoop</text><text x="62" y="80">Hive / HDFS</text><path class="viz-line" d="M108 66 H168"/><circle class="viz-particle" r="3"><animateMotion dur="3.6s" repeatCount="indefinite" path="M112 66 H164"/></circle><rect class="viz-node accent" x="168" y="28" width="136" height="76" rx="12"/><text x="236" y="58">GCP</text><text x="236" y="78">Dataproc · BigQuery</text></svg></div>''',
+    }
+    return visuals[slug]
 def case_card(p, featured=False):
     return f'''<article class="case-card {'featured-case' if featured else ''}"><div class="case-meta"><span class="company">{h(p['company'])}</span><span>{h(p['category'])}</span></div>
-    {diagram(p['diagram'],True)}
+    {project_visual(p['slug'])}
     <div class="case-body"><div class="case-impact"><strong>{h(p['impact'])}</strong><span>{h(p['impact_label'])}</span></div>
     <h3><a href="/projects/{p['slug']}">{h(p['title'])}</a></h3><p>{h(p['summary'])}</p>{tags(p['tags'])}
     <a class="case-link" href="/projects/{p['slug']}">Read case study</a></div></article>'''
@@ -68,7 +95,7 @@ def skillgroups():
     return ''.join(f'<div class="skill-group"><h3>{h(label)}</h3>{tags(items)}</div>' for label,items in SKILLS)
 
 home=f'''
-<section id="home" class="hero"><canvas class="hero-wave" aria-hidden="true"></canvas><div class="shell hero-inner"><div class="hero-copy"><p class="eyebrow"><span class="accent-line"></span> DATA ENGINEERING PORTFOLIO</p>
+<section id="home" class="hero">{hero_pipeline()}<div class="shell hero-inner"><div class="hero-copy"><p class="eyebrow"><span class="accent-line"></span> DATA ENGINEERING PORTFOLIO</p>
 <h1>Anil Pantham</h1><p class="hero-title">{h(TITLE)}</p>
 <p class="hero-dek">I build scalable data platforms across AWS, Azure, and GCP, specializing in real-time processing, distributed systems, and cloud modernization. At Kroger, I work on retail sales pipelines that process approximately four million records every hour.</p>
 <div class="hero-actions"><a class="button primary" href="#work">Explore my projects</a><a class="button secondary" href="/Anil-Pantham-Resume.pdf" download>Download resume</a><a class="button secondary" href="#contact">Contact me</a></div>
@@ -78,10 +105,10 @@ home=f'''
 <div class="profile-domains"><span>Cloud Platforms</span><span>Distributed Systems</span><span>AI-Ready Data</span></div></div>
 </figure></div></section>
 <section class="impact-section"><div class="shell"><h2 class="sr-only">Engineering impact</h2><div class="impact-grid">
-<div class="impact-card"><strong>64%</strong><p>Pipeline processing time reduction</p><small>Selected serverless workloads</small></div>
-<div class="impact-card"><strong>60%</strong><p>Lower cost per run</p><small>Selected 15-minute pipelines</small></div>
-<div class="impact-card"><strong>~4M</strong><p>Records processed per hour</p><small>Retail data platform</small></div>
-<div class="impact-card"><strong>8+</strong><p>Years of engineering experience</p><small>AWS, Azure &amp; GCP</small></div>
+<a class="impact-card" href="/projects/serverless-modernization"><strong data-count="64" data-suffix="%">64%</strong><p>Pipeline processing time reduction</p><small>Selected serverless workloads</small></a>
+<a class="impact-card" href="/projects/serverless-modernization"><strong data-count="60" data-suffix="%">60%</strong><p>Lower cost per run</p><small>Selected 15-minute pipelines</small></a>
+<a class="impact-card" href="/projects/retail-sales-platform"><strong data-count="4" data-prefix="~" data-suffix="M">~4M</strong><p>Records processed per hour</p><small>Retail data platform</small></a>
+<a class="impact-card" href="/#experience"><strong data-count="8" data-suffix="+">8+</strong><p>Years of engineering experience</p><small>AWS, Azure &amp; GCP</small></a>
 </div></div></section>
 <section id="about" class="section shell">{sectionhead("ABOUT","From data ingestion to production reliability.","")}
 <div class="about-layout"><div class="about-copy"><h3>My approach</h3><p>I started my career building Hadoop-based ETL systems and moved into cloud-native data engineering across retail and financial services. Today, I work on the full lifecycle of data platforms—from ingestion and distributed processing to publication, reconciliation and production support.</p><p>I’m especially interested in the engineering problems that surface after a pipeline goes live: late data, duplicate transactions, failed batches, runtime bottlenecks and safe recovery. I value clear data contracts, measurable improvements and practical solutions that make complex systems easier to operate.</p><p>Outside of work, I enjoy playing badminton. I write practical data engineering notes on this site and share the lessons behind them.</p>
@@ -100,7 +127,7 @@ home=f'''
 <div class="cert-grid">{certs()}</div><div class="education"><span class="education-symbol" aria-hidden="true">◇</span><div><span class="eyebrow">EDUCATION</span><strong>Master’s in Information Technology</strong><p>University of the Cumberlands · 2023 · GPA 4.0</p></div></div></section>
 <section id="blog-preview" class="section section-alt"><div class="shell">{sectionhead("ENGINEERING JOURNAL","Technical notes and perspectives.","Practical engineering discussions on architecture, modern data platforms, reliability, performance and AI-ready data.")}
 <div class="post-grid">{''.join(post_card(p) for p in ARTICLES[:3])}</div><div class="center-actions"><a class="button secondary" href="/blog">Explore all {len(ARTICLES)} articles</a></div></div></section>
-<section id="contact" class="section shell"><div class="contact-panel"><div><p class="eyebrow">GET IN TOUCH</p><h2>Contact me</h2><p>Open to professional conversations about senior data engineering, cloud data architecture, platform reliability, and AI-ready data systems.</p><div class="contact-links"><a href="mailto:{EMAIL}"><span>Professional</span>{EMAIL}</a><a href="mailto:{PERSONAL_EMAIL}"><span>Personal</span>{PERSONAL_EMAIL}</a><a href="tel:{PHONE_HREF}"><span>Phone</span>{PHONE}</a><a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span>LinkedIn profile</a></div></div><div class="contact-actions"><a class="button primary" href="mailto:{EMAIL}">Email me</a><a class="button secondary" href="/Anil-Pantham-Resume.pdf" download>Download resume</a></div></div></section>'''
+<section id="contact" class="section shell"><div class="contact-panel"><div><p class="eyebrow">GET IN TOUCH</p><h2>Contact me</h2><p>Open to professional conversations about senior data engineering, cloud data architecture, platform reliability, and AI-ready data systems.</p><div class="contact-links"><div class="contact-item"><a href="mailto:{EMAIL}"><span>Professional</span>{EMAIL}</a><button type="button" class="copy-email" data-copy="{EMAIL}" aria-label="Copy professional email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="copy-status" aria-live="polite"></span></button></div><div class="contact-item"><a href="mailto:{PERSONAL_EMAIL}"><span>Personal</span>{PERSONAL_EMAIL}</a><button type="button" class="copy-email" data-copy="{PERSONAL_EMAIL}" aria-label="Copy personal email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="copy-status" aria-live="polite"></span></button></div><div class="contact-item"><a href="tel:{PHONE_HREF}"><span>Phone</span>{PHONE}</a></div><div class="contact-item"><a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span>LinkedIn profile</a></div></div></div><div class="contact-actions"><a class="button primary" href="mailto:{EMAIL}">Email me</a><a class="button secondary" href="/Anil-Pantham-Resume.pdf" download>Download resume</a></div></div></section>'''
 (DIST/'index.html').write_text(page(f'{NAME} | {TITLE}', 'Professional portfolio of Anil Pantham, Senior Data Engineer with experience in cloud data architecture, Databricks, Spark, and AI-ready data.',home),encoding='utf-8')
 categories=sorted({p['category'] for p in ARTICLES})
 filters='<button type="button" class="filter active" data-filter="all" aria-pressed="true">All articles</button>'+''.join(f'<button type="button" class="filter" data-filter="{attr(cat)}" aria-pressed="false">{h(cat)}</button>' for cat in categories)
