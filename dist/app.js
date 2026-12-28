@@ -282,17 +282,17 @@
       const key = (r, c) => r * Cn + c;
       const parent = Array.from({ length: R * Cn }, (_, i) => i);
       const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
-      const edges = [], used = new Set(), degree = new Map(), cellDiag = new Set();
+      let edges = [];
+      const used = new Set(), degree = new Map(), cellDiag = new Set();
       const add = (r0, c0, r1, c1, strong) => {
-        if (r1 < 0 || r1 >= R || c1 < 0 || c1 >= Cn) return false;
+        if (r0 < 0 || c0 < 0 || r0 >= R || c0 >= Cn || r1 < 0 || r1 >= R || c1 < 0 || c1 >= Cn) return false;
         const a = key(r0, c0), b = key(r1, c1);
         const id = a < b ? `${a}-${b}` : `${b}-${a}`;
         if (used.has(id)) return false;
-        if (r0 !== r1 && c0 !== c1) {
-          const cell = key(Math.min(r0, r1), Math.min(c0, c1));
-          if (cellDiag.has(cell)) return false;
-          cellDiag.add(cell);
-        }
+        const diag = r0 !== r1 && c0 !== c1;
+        const cell = key(Math.min(r0, r1), Math.min(c0, c1));
+        if (diag && cellDiag.has(cell)) return false;
+        if (diag) cellDiag.add(cell);
         used.add(id);
         edges.push([r0, c0, r1, c1, strong]);
         degree.set(a, (degree.get(a) || 0) + 1);
@@ -300,23 +300,26 @@
         parent[find(a)] = find(b);
         return true;
       };
-      // Main routes wander across the hero, stepping between rows.
-      const routes = [];
-      for (let start = 1; start < R - 1; start += 3) {
-        let r = start;
-        let d = "";
-        for (let c = 0; c < Cn - 1; c++) {
-          const options = [r, r - 1, r + 1].filter(q => q >= Math.max(0, start - 1) && q <= Math.min(R - 1, start + 1));
-          const next = rnd() < .45 ? options[Math.floor(rnd() * options.length)] : r;
-          const to = add(r, c, next, c + 1, true) ? next : (add(r, c, r, c + 1, true) ? r : null);
-          if (to === null) break;
-          const seg = rounded([J[r][c], ...link(J[r][c], J[to][c + 1])], rad);
+      const walk = (r, c, dr, dc, keep) => {
+        let d = "", len = 0;
+        while (true) {
+          const options = dr ? [[r + dr, c], [r + dr, c - 1], [r + dr, c + 1]] : [[r, c + dc], [r - 1, c + dc], [r + 1, c + dc]];
+          const first = rnd() < .45 ? options[1 + Math.floor(rnd() * 2)] : options[0];
+          const next = [first, ...options].find(([nr, nc]) => J[nr]?.[nc] && keep(J[nr][nc]) && add(r, c, nr, nc, true));
+          if (!next) break;
+          const [nr, nc] = next;
+          const pts = [J[r][c], ...link(J[r][c], J[nr][nc])];
+          for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          const seg = rounded(pts, rad);
           d += d ? seg.replace(/^M[^L]+/, "") : seg;
-          r = to;
+          r = nr; c = nc;
         }
-        routes.push(d);
+        if (len > 240) pulses.push([d, len]);
+      };
+      // Main routes wander across the hero, stepping between rows.
+      for (let start = 1; start < R - 1; start += 3) {
+        walk(start, 0, 0, 1, ([, y]) => Math.abs(y - J[start][0][1]) <= ch * 1.3);
       }
-      // Fill the rest with a mix of diagonal and short orthogonal links.
       const candidates = [];
       for (let r = 0; r < R; r++) for (let c = 0; c < Cn; c++) {
         candidates.push([r, c, r, c + 1], [r, c, r + 1, c], [r, c, r + 1, c + 1], [r, c + 1, r + 1, c]);
@@ -329,36 +332,54 @@
       valid.forEach(e => { if (find(key(e[0], e[1])) !== find(key(e[2], e[3]))) add(...e, false); });
       valid.forEach(e => {
         const diag = e[0] !== e[2] && e[1] !== e[3];
-        if (rnd() < (diag ? .24 : .1) && (degree.get(key(e[0], e[1])) || 0) < 4) add(...e, false);
+        if (rnd() < (diag ? .2 : .08) && (degree.get(key(e[0], e[1])) || 0) < 4) add(...e, false);
       });
+      const inside = (r, c) => { const [x, y] = J[r][c]; return x > 0 && x < W && y > 0 && y < H; };
+      const loose = (r, c) => degree.get(key(r, c)) === 1 && inside(r, c);
       // Close off loose ends inside the hero so every visible line joins the network.
-      valid.forEach(e => {
-        const ends = [[e[0], e[1]], [e[2], e[3]]];
-        const loose = ends.some(([r, c]) => {
-          const [x, y] = J[r][c];
-          return degree.get(key(r, c)) === 1 && x > 0 && x < W && y > 0 && y < H;
+      valid.forEach(e => { if (loose(e[0], e[1]) || loose(e[2], e[3])) add(...e, false); });
+      let pruned = true;
+      while (pruned) {
+        pruned = false;
+        edges = edges.filter(([r0, c0, r1, c1, strong]) => {
+          if (strong || !(loose(r0, c0) || loose(r1, c1))) return true;
+          degree.set(key(r0, c0), degree.get(key(r0, c0)) - 1);
+          degree.set(key(r1, c1), degree.get(key(r1, c1)) - 1);
+          pruned = true;
+          return false;
         });
-        if (loose) add(...e, false);
-      });
-      pulses.push(...routes);
+      }
       edges.forEach(([r0, c0, r1, c1, strong]) => {
         const a = J[r0][c0];
         trace([a, ...link(a, J[r1][c1])], !strong);
       });
       degree.forEach((d, k) => {
-        if (d >= 3 || (d === 2 && rnd() < .35)) node(J[Math.floor(k / Cn)][k % Cn], d >= 4 || rnd() < .18);
+        if (d >= 3 || (d === 2 && rnd() < .35) || (d === 1 && inside(Math.floor(k / Cn), k % Cn))) node(J[Math.floor(k / Cn)][k % Cn], d >= 4 || rnd() < .18);
       });
-      // Keep text readable: soften the mesh behind copy without breaking it.
-      const holes = copy.map(q => `<rect x="${n(q.l - 12)}" y="${n(q.t - 12)}" width="${n(q.r - q.l + 24)}" height="${n(q.b - q.t + 24)}" rx="10"/>`).join("");
-      const mask = `<defs><filter id="hero-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>`
-        + `<mask id="hero-read" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#333" filter="url(#hero-soft)">${holes}</g></mask></defs>`;
-      const motion = pulses.map((d, i) => {
-        const style = `--period:${7 + (i % 5) * 1.4}s;--lead:-${(i * 2.3) % 7}s`;
-        return `<path class="pulse glow" pathLength="1000" d="${d}" style="${style}"/><path class="pulse" pathLength="1000" d="${d}" style="${style}"/>`;
+      // Hide the grid behind each block of content, with a soft falloff around it.
+      const blocks = [".hero-copy .eyebrow", ".hero h1", ".hero-title", ".hero-dek"].map(lines)
+        .concat([kids(".hero-actions"), kids(".hero-identity")])
+        .filter(rs => rs.length)
+        .map(rs => ({ l: Math.min(...rs.map(q => q.l)), t: Math.min(...rs.map(q => q.t)), r: Math.max(...rs.map(q => q.r)), b: Math.max(...rs.map(q => q.b)) }));
+      const m = small ? 12 : 20;
+      const holes = pad => blocks.map((q, i) => {
+        const next = blocks[i + 1];
+        const bottom = next ? Math.max(q.b, next.t) : q.b;
+        return `<rect x="${n(q.l - pad)}" y="${n(q.t - pad)}" width="${n(q.r - q.l + pad * 2)}" height="${n(bottom - q.t + pad * 2)}" rx="${pad}"/>`;
+      }).join("");
+      const mask = `<defs><filter id="hero-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${small ? 8 : 12}"/></filter>`
+        + `<mask id="hero-read" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#000" filter="url(#hero-soft)">${holes(m * 1.6)}</g><g fill="#000">${holes(m * .4)}</g></mask></defs>`;
+      const motion = pulses.map(([d, len], i) => {
+        const L = Math.round(len);
+        const tone = i % 2 ? "lavender" : "cyan";
+        const period = Math.max(8, L / 140);
+        const base = `--len:${L}px;--period:${period.toFixed(1)}s;--lead:-${((i * 3.1) % period).toFixed(1)}s`;
+        const part = (cls, dash) => `<path class="pulse ${tone} ${cls}" pathLength="${L}" d="${d}" style="${base};--shift:${dash}px;stroke-dasharray:${dash} ${n(L - dash)}"/>`;
+        return part("trail t3", 26) + part("trail t2", 16) + part("trail t1", 8) + part("glow", .01) + part("head", .01);
       }).join("");
       pipeline.setAttribute("viewBox", `0 0 ${W} ${H}`);
       flow.setAttribute("x2", W);
-      detail.innerHTML = `${mask}<g mask="url(#hero-read)">${traces.join("")}${motion}</g><g opacity=".85">${nodes.join("")}</g>`;
+      detail.innerHTML = `${mask}<g mask="url(#hero-read)">${traces.join("")}${motion}<g opacity=".85">${nodes.join("")}</g></g>`;
     };
     let queued = 0;
     const schedule = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(draw); };

@@ -43,9 +43,9 @@ def page(title,desc,body,active='',path='/'):
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{attr(desc)}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#09090e">
 <meta property="og:title" content="{attr(title)}"><meta property="og:description" content="{attr(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="{ORG}/assets/anil-pantham.webp"><link rel="canonical" href="{ORG}{path}">
-<title>{h(title)}</title><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/style.css?v=viz17">
+<title>{h(title)}</title><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/style.css?v=viz19">
 <script>try{{const t=localStorage.getItem('portfolio-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
-<script src="/app.js?v=viz17" defer></script></head>
+<script src="/app.js?v=viz19" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>{nav(active)}<main id="main">{body}</main>{footer()}</body></html>'''
 def diagram(items,compact=False):
     return ('<div class="diagram'+(' compact' if compact else '')+'" aria-label="Illustrative technical workflow"><div class="diagram-track">'
@@ -60,7 +60,9 @@ def hero_pipeline():
 <mask id="hero-gridfade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#hero-fade)"/></mask>
 <radialGradient id="hero-fog0"><stop stop-color="#45277b" stop-opacity=".34"/><stop offset=".5" stop-color="#45277b" stop-opacity=".1"/><stop offset="1" stop-color="#45277b" stop-opacity="0"/></radialGradient>
 <radialGradient id="hero-fog1"><stop stop-color="#184268" stop-opacity=".22"/><stop offset=".5" stop-color="#184268" stop-opacity=".07"/><stop offset="1" stop-color="#184268" stop-opacity="0"/></radialGradient>
+<radialGradient id="hero-fog2"><stop stop-color="#1b2950" stop-opacity=".2"/><stop offset=".5" stop-color="#1b2950" stop-opacity=".07"/><stop offset="1" stop-color="#1b2950" stop-opacity="0"/></radialGradient>
 </defs>
+<ellipse cx="18%" cy="18%" rx="45%" ry="60%" fill="url(#hero-fog2)"/>
 <ellipse cx="62%" cy="52%" rx="50%" ry="75%" fill="url(#hero-fog0)"/>
 <ellipse cx="6%" cy="88%" rx="32%" ry="34%" fill="url(#hero-fog1)"/>
 <ellipse cx="94%" cy="8%" rx="28%" ry="34%" fill="url(#hero-fog0)"/>
@@ -105,8 +107,8 @@ home=f'''
 <div class="profile-domains"><span>Cloud Platforms</span><span>Distributed Systems</span><span>AI-Ready Data</span></div></div>
 </figure></div></section>
 <section class="impact-section"><div class="shell"><h2 class="sr-only">Engineering impact</h2><div class="impact-grid">
-<a class="impact-card" href="/projects/serverless-modernization"><strong data-count="64" data-suffix="%">64%</strong><p>Pipeline processing time reduction</p><small>Selected serverless workloads</small></a>
-<a class="impact-card" href="/projects/serverless-modernization"><strong data-count="60" data-suffix="%">60%</strong><p>Lower cost per run</p><small>Selected 15-minute pipelines</small></a>
+<a class="impact-card" href="/projects/serverless-modernization#section-5"><strong data-count="64" data-suffix="%">64%</strong><p>Pipeline processing time reduction</p><small>Selected serverless workloads</small></a>
+<a class="impact-card" href="/projects/serverless-modernization#section-6"><strong data-count="60" data-suffix="%">60%</strong><p>Lower cost per run</p><small>Selected 15-minute pipelines</small></a>
 <a class="impact-card" href="/projects/retail-sales-platform"><strong data-count="4" data-prefix="~" data-suffix="M">~4M</strong><p>Records processed per hour</p><small>Retail data platform</small></a>
 <a class="impact-card" href="/#experience"><strong data-count="8" data-suffix="+">8+</strong><p>Years of engineering experience</p><small>AWS, Azure &amp; GCP</small></a>
 </div></div></section>
