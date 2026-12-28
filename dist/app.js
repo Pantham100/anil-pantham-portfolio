@@ -74,22 +74,23 @@
       colors.addColorStop(1, light ? "#c026d3" : "#f869c8");
       ink.strokeStyle = colors;
       const count = w < 760 ? 18 : 32, steps = Math.min(220, Math.ceil(w / 5));
-      const base = surface.classList.contains("blog-wave") ? h * .52 : h * .78;
+      const base = surface.classList.contains("blog-wave") ? h * .52 : h * .93;
       for (let j = 0; j < count; j++) {
         const f = j / (count - 1), a = phase + f * 2.5;
         ink.beginPath();
         for (let k = 0; k <= steps; k++) {
           const u = k / steps, x = w * u;
-          const y = base + h * ((f - .5) * .16 + .05 * Math.sin(u * 11 + a) + .028 * Math.sin(u * 17 - phase * .8 - f * 4));
+          const spread = surface.classList.contains("blog-wave") ? .16 : .08;
+          const y = base + h * ((f - .5) * spread + .028 * Math.sin(u * 11 + a) + .016 * Math.sin(u * 17 - phase * .8 - f * 4));
           ink.lineTo(x, y);
         }
         ink.lineWidth = j % 6 === 0 ? 1.2 : .7;
-        ink.globalAlpha = (light ? .18 : .12) + .34 * (1 - f);
+        ink.globalAlpha = (light ? .08 : .08) + .2 * (1 - f);
         ink.stroke();
         if (j % 3 === 0) {
           ink.setLineDash([1.2, 13]);
           ink.lineDashOffset = -phase * 45 - j * 3;
-          ink.globalAlpha = light ? .55 : .85;
+          ink.globalAlpha = light ? .28 : .48;
           ink.lineWidth = 2.3;
           ink.stroke();
           ink.setLineDash([]);

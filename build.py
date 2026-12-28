@@ -7,6 +7,14 @@ ROOT=Path(__file__).resolve().parent
 DIST=ROOT/'dist'
 (DIST/'blog').mkdir(exist_ok=True)
 (DIST/'projects').mkdir(exist_ok=True)
+RELATED_PROJECTS={
+    'retail-sales-platform':['serverless-modernization','enterprise-data-integration'],
+    'serverless-modernization':['retail-sales-platform','hadoop-to-gcp'],
+    'financial-forecasting':['financial-feature-engineering','enterprise-data-integration'],
+    'financial-feature-engineering':['financial-forecasting','retail-sales-platform'],
+    'enterprise-data-integration':['hadoop-to-gcp','retail-sales-platform'],
+    'hadoop-to-gcp':['enterprise-data-integration','serverless-modernization'],
+}
 
 def attr(x): return h(str(x), quote=True)
 def tags(items): return '<div class="tags">' + ''.join(f'<span>{h(x)}</span>' for x in items) + '</div>'
@@ -34,9 +42,9 @@ def page(title,desc,body,active='',path='/'):
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{attr(desc)}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#09090e">
 <meta property="og:title" content="{attr(title)}"><meta property="og:description" content="{attr(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="{ORG}/assets/anil-pantham.webp"><link rel="canonical" href="{ORG}{path}">
-<title>{h(title)}</title><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/style.css?v=mix2">
+<title>{h(title)}</title><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/style.css?v=review3">
 <script>try{{const t=localStorage.getItem('portfolio-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
-<script src="/app.js?v=mix2" defer></script></head>
+<script src="/app.js?v=review3" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>{nav(active)}<main id="main">{body}</main>{footer()}</body></html>'''
 def diagram(items,compact=False):
     return ('<div class="diagram'+(' compact' if compact else '')+'" aria-label="Illustrative technical workflow"><div class="diagram-track">'
@@ -62,12 +70,12 @@ def skillgroups():
 home=f'''
 <section id="home" class="hero"><canvas class="hero-wave" aria-hidden="true"></canvas><div class="shell hero-inner"><div class="hero-copy"><p class="eyebrow"><span class="accent-line"></span> DATA ENGINEERING PORTFOLIO</p>
 <h1>Anil Pantham</h1><p class="hero-title">{h(TITLE)}</p>
-<p class="hero-dek">I design and build large-scale data platforms across AWS, Azure, and GCP, with a focus on real-time processing, distributed computing, cloud modernization, and reliable data for analytics and machine learning. At Kroger, I work on retail sales pipelines that process approximately four million records per hour.</p>
+<p class="hero-dek">I build scalable data platforms across AWS, Azure, and GCP, specializing in real-time processing, distributed systems, and cloud modernization. At Kroger, I work on retail sales pipelines that process approximately four million records every hour.</p>
 <div class="hero-actions"><a class="button primary" href="#work">Explore my projects</a><a class="button secondary" href="/Anil-Pantham-Resume.pdf" download>Download resume</a><a class="button secondary" href="#contact">Contact me</a></div>
 <div class="hero-identity"><span><span class="status-dot"></span> United States</span><a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn</a></div></div>
 <figure class="hero-profile"><div class="profile-frame"><img src="/assets/anil-pantham.webp" alt="Professional portrait of Anil Pantham" width="400" height="400"></div>
-<figcaption class="profile-info"><div><strong>Anil Pantham</strong><span>Senior Data Engineer · Kroger</span></div></figcaption>
-<div class="profile-domains"><span>Cloud Platforms</span><span>Distributed Systems</span><span>AI-Ready Data</span></div>
+<div class="profile-body"><figcaption class="profile-info"><div><strong>Anil Pantham</strong><span>Senior Data Engineer · Kroger</span></div></figcaption>
+<div class="profile-domains"><span>Cloud Platforms</span><span>Distributed Systems</span><span>AI-Ready Data</span></div></div>
 </figure></div></section>
 <section class="impact-section"><div class="shell"><h2 class="sr-only">Engineering impact</h2><div class="impact-grid">
 <div class="impact-card"><strong>64%</strong><p>Pipeline processing time reduction</p><small>Selected serverless workloads</small></div>
@@ -92,7 +100,7 @@ home=f'''
 <div class="cert-grid">{certs()}</div><div class="education"><span class="education-symbol" aria-hidden="true">◇</span><div><span class="eyebrow">EDUCATION</span><strong>Master’s in Information Technology</strong><p>University of the Cumberlands · 2023 · GPA 4.0</p></div></div></section>
 <section id="blog-preview" class="section section-alt"><div class="shell">{sectionhead("ENGINEERING JOURNAL","Technical notes and perspectives.","Practical engineering discussions on architecture, modern data platforms, reliability, performance and AI-ready data.")}
 <div class="post-grid">{''.join(post_card(p) for p in ARTICLES[:3])}</div><div class="center-actions"><a class="button secondary" href="/blog">Explore all {len(ARTICLES)} articles</a></div></div></section>
-<section id="contact" class="section shell"><div class="contact-panel contact-stage"><p class="eyebrow">GET IN TOUCH</p><h2>Contact me</h2><p>Open to professional conversations about senior data engineering, cloud data architecture, platform reliability, and AI-ready data systems.</p><div class="contact-links"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="mailto:{PERSONAL_EMAIL}">{PERSONAL_EMAIL}</a><a href="tel:{PHONE_HREF}">{PHONE}</a><a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">LinkedIn profile</a></div><div class="contact-actions"><a class="button primary" href="mailto:{EMAIL}">Email me</a><a class="button secondary" href="/Anil-Pantham-Resume.pdf" download>Download resume</a></div></div></section>'''
+<section id="contact" class="section shell"><div class="contact-panel"><div><p class="eyebrow">GET IN TOUCH</p><h2>Contact me</h2><p>Open to professional conversations about senior data engineering, cloud data architecture, platform reliability, and AI-ready data systems.</p><div class="contact-links"><a href="mailto:{EMAIL}"><span>Professional</span>{EMAIL}</a><a href="mailto:{PERSONAL_EMAIL}"><span>Personal</span>{PERSONAL_EMAIL}</a><a href="tel:{PHONE_HREF}"><span>Phone</span>{PHONE}</a><a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span>LinkedIn profile</a></div></div><div class="contact-actions"><a class="button primary" href="mailto:{EMAIL}">Email me</a><a class="button secondary" href="/Anil-Pantham-Resume.pdf" download>Download resume</a></div></div></section>'''
 (DIST/'index.html').write_text(page(f'{NAME} | {TITLE}', 'Professional portfolio of Anil Pantham, Senior Data Engineer with experience in cloud data architecture, Databricks, Spark, and AI-ready data.',home),encoding='utf-8')
 categories=sorted({p['category'] for p in ARTICLES})
 filters='<button type="button" class="filter active" data-filter="all" aria-pressed="true">All articles</button>'+''.join(f'<button type="button" class="filter" data-filter="{attr(cat)}" aria-pressed="false">{h(cat)}</button>' for cat in categories)
@@ -125,7 +133,7 @@ for p in ARTICLES:
 for p in PROJECTS:
     body=f'''<section class="article-hero shell"><a class="breadcrumb" href="/#work">Project case studies</a><p class="eyebrow">{h(p["company"])} · {h(p["category"])}</p><h1>{h(p["title"])}</h1><p class="page-dek">{h(p["summary"])}</p>{tags(p['tags'])}<div class="case-highlight"><strong>{h(p['impact'])}</strong><span>{h(p['impact_label'])}</span>{'<div><strong>60% lower cost per run</strong><span>Selected 15-minute pipelines</span></div>' if p['slug']=='serverless-modernization' else ''}</div></section>
     <section class="shell article-layout"><aside>{toc(p['sections'])}</aside><article class="article-content">{diagram(p['diagram'])}{migration_comparison() if p['slug']=='serverless-modernization' else ''}{paragraphs(p['sections'])}<div class="note"><strong>Disclosure</strong><p>Case study is a high-level summary of professional experience. Architecture is conceptual and illustrative; no proprietary code, internal identifiers, or source data are shown.</p></div></article></section>
-    <section class="section shell related">{sectionhead("RELATED WORK","More projects")}<div class="case-grid two">{''.join(case_card(x) for x in [x for x in PROJECTS if x != p][:2])}</div></section>'''
+    <section class="section shell related">{sectionhead("RELATED WORK","More projects")}<div class="case-grid two">{''.join(case_card(next(x for x in PROJECTS if x['slug']==slug)) for slug in RELATED_PROJECTS[p['slug']])}</div></section>'''
     (DIST/'projects'/f"{p['slug']}.html").write_text(page(f"{p['title']} | {NAME}",p['summary'],body,'projects',f"/projects/{p['slug']}"),encoding='utf-8')
 (DIST/'robots.txt').write_text('User-agent: *\nDisallow: /\n') # Remove only after user approves public release.
 print(f'Built {len(ARTICLES)} article pages, {len(PROJECTS)} project pages and two index pages.')
