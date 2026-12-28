@@ -54,4 +54,68 @@
   }
   document.querySelectorAll(".copy-code").forEach(button => button.addEventListener("click", () => copy(button.closest(".code-block").querySelector("code").textContent, button, "Copied")));
   document.querySelectorAll(".copy-link").forEach(button => button.addEventListener("click", () => copy(location.href.split("#")[0], button, "Link copied")));
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll(".hero-wave, .blog-wave").forEach(surface => {
+    const ink = surface.getContext("2d");
+    let frame = 0, last = 0, phase = 0, w = 0, h = 0;
+    const size = () => {
+      const ratio = Math.min(devicePixelRatio || 1, 1.75);
+      w = surface.clientWidth; h = surface.clientHeight;
+      surface.width = w * ratio; surface.height = h * ratio;
+      ink.setTransform(ratio, 0, 0, ratio, 0, 0);
+      paint();
+    };
+    const paint = () => {
+      ink.clearRect(0, 0, w, h);
+      const light = root.dataset.theme === "light";
+      const colors = ink.createLinearGradient(0, 0, w, 0);
+      colors.addColorStop(0, light ? "#2563eb" : "#637cff");
+      colors.addColorStop(.45, light ? "#7c3aed" : "#ae87ff");
+      colors.addColorStop(1, light ? "#c026d3" : "#f869c8");
+      ink.strokeStyle = colors;
+      const count = w < 760 ? 18 : 32, steps = Math.min(220, Math.ceil(w / 5));
+      const base = surface.classList.contains("blog-wave") ? h * .52 : h * .78;
+      for (let j = 0; j < count; j++) {
+        const f = j / (count - 1), a = phase + f * 2.5;
+        ink.beginPath();
+        for (let k = 0; k <= steps; k++) {
+          const u = k / steps, x = w * u;
+          const y = base + h * ((f - .5) * .16 + .05 * Math.sin(u * 11 + a) + .028 * Math.sin(u * 17 - phase * .8 - f * 4));
+          ink.lineTo(x, y);
+        }
+        ink.lineWidth = j % 6 === 0 ? 1.2 : .7;
+        ink.globalAlpha = (light ? .18 : .12) + .34 * (1 - f);
+        ink.stroke();
+        if (j % 3 === 0) {
+          ink.setLineDash([1.2, 13]);
+          ink.lineDashOffset = -phase * 45 - j * 3;
+          ink.globalAlpha = light ? .55 : .85;
+          ink.lineWidth = 2.3;
+          ink.stroke();
+          ink.setLineDash([]);
+        }
+      }
+      ink.globalAlpha = 1;
+    };
+    const tick = t => {
+      if (reduceMotion.matches || document.hidden) return;
+      if (t - last >= 32) {
+        phase += Math.min(t - last, 50) * .00055;
+        last = t;
+        paint();
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      cancelAnimationFrame(frame);
+      paint();
+      if (!reduceMotion.matches && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+    size();
+    run();
+    addEventListener("resize", size);
+    document.addEventListener("visibilitychange", run);
+    reduceMotion.addEventListener("change", run);
+    theme.addEventListener("click", () => paint());
+  });
 })();
